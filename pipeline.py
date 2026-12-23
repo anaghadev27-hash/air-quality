@@ -44,13 +44,13 @@ def transform(city, payload, now=None):
 def load(df):
     import mysql.connector
 
-   db = mysql.connector.connect(
-    host=os.getenv("DB_HOST", "localhost"),
-    user=os.getenv("DB_USER", "root"),
-    password=os.getenv("DB_PASSWORD", "your_local_password"),
-    database=os.getenv("DB_NAME", "air_quality"),
-)
+    db = mysql.connector.connect(
+        host=os.getenv("DB_HOST", "localhost"),
+        user=os.getenv("DB_USER", "root"),
+        password=os.getenv("DB_PASSWORD", "your_local_password"),
+        database=os.getenv("DB_NAME", "air_quality"),
     )
+   
     cols = ["city", "time", *METRICS]
     sql = (f"INSERT INTO readings ({','.join(cols)}) VALUES ({','.join(['%s'] * len(cols))}) "
            "ON DUPLICATE KEY UPDATE " + ",".join(f"{m}=VALUES({m})" for m in METRICS))
