@@ -15,7 +15,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: testpass
-          MYSQL_DATABASE: air_quality   # use your database name
+          MYSQL_DATABASE: air_quality
         ports:
           - 3306:3306
         options: >-
@@ -30,8 +30,6 @@ jobs:
       DB_PASSWORD: testpass
       DB_NAME: air_quality
 
-
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,10 +37,29 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.12"
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Create readings table
+        run: |
+          mysql -h 127.0.0.1 -u root -ptestpass air_quality <<'SQL'
+          CREATE TABLE IF NOT EXISTS readings (
+              city VARCHAR(100) NOT NULL,
+              time DATETIME NOT NULL,
+              pm10 FLOAT,
+              pm2_5 FLOAT,
+              nitrogen_dioxide FLOAT,
+              ozone FLOAT,
+              PRIMARY KEY (city, time)
+          );
+          SQL
+
       - name: Run pipeline
         run: python pipeline.py
+
+      - name: Test CSV pipeline
+        run: python pipeline.py --csv
+
+
